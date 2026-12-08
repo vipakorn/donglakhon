@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผีละครพาชิม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a phone-sized market guide. Each page opens on a dark "stage" with a scalloped curtain edge (ดงละคร = forest theatre), then large readable text on light ground for daylight use. Single light theme on purpose: outdoor market, bright sun. */
+:root {
+  --paper: #f2f6f1;
+  --card: #ffffff;
+  --ink: #12231a;
+  --muted: #45564c;
+  --line: #c9d6cc;
+  --stage: #163a2a;
+  --glow: #ef8a1f;
+  --gold: #e2b23a;
+  --font-display: "Mitr", "Loma", sans-serif;
+  --font-body: "IBM Plex Sans Thai Looped", "Loma", "Tahoma", sans-serif;
+  color-scheme: light;
+  font-size: 20px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.7; padding-bottom: 5.5rem; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.3; margin: 0; text-wrap: balance; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 560px; margin: 0 auto; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: var(--stage); color: #fff; }
+.top .wrap { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
+.brand { display: flex; align-items: center; gap: 6px; text-decoration: none; font-family: var(--font-display); font-size: 18px; white-space: nowrap; }
+.brand svg { width: 34px; height: 34px; }
+.fs { margin-left: auto; display: flex; gap: 6px; }
+.fs button { min-width: 44px; height: 44px; border-radius: 10px; border: 2px solid rgba(255,255,255,.35); background: transparent; color: #fff; cursor: pointer; font-family: var(--font-display); line-height: 1; padding: 0 .3rem; }
+.fs button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--stage); }
+.fs .s1 { font-size: 15px; } .fs .s2 { font-size: 19px; } .fs .s3 { font-size: 23px; }
+
+/* stage hero */
+.stage { position: relative; background: var(--stage); color: #fff; padding: 1.4rem 1rem 1.8rem; margin-bottom: 2.2rem; }
+.stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: -18px; height: 18px;
+  background: radial-gradient(circle at 14px 0, var(--stage) 14px, transparent 15px) repeat-x; background-size: 28px 18px; }
+.stage .wrap { display: grid; gap: .6rem; justify-items: start; }
+.kicker { font-size: .85rem; color: var(--gold); font-weight: 600; letter-spacing: .02em; }
+.stage h1 { font-size: 2rem; }
+.stage .lead { font-size: 1.05rem; color: #dfeae3; max-width: 30ch; }
+.stage .big-icon { width: 5.2rem; height: 5.2rem; background: rgba(255,255,255,.08); border-radius: 1.2rem; display: grid; place-items: center; }
+.stage .big-icon svg { width: 4rem; height: 4rem; }
+.hero-home .wrap { grid-template-columns: 1fr auto; align-items: end; }
+.hero-home .ghost { width: 7.5rem; grid-row: span 3; animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .hero-home .ghost { animation: none; } }
+
+main.wrap { padding: 0 1rem; display: grid; gap: 1.4rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem 1.1rem; display: grid; gap: .6rem; }
+.card h2 { font-size: 1.3rem; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+
+/* speech bubble */
+.say { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; }
+.say .avatar { width: 44px; height: 44px; }
+.bubble { background: var(--card); border: 2px solid var(--stage); border-radius: 0 1.1rem 1.1rem 1.1rem; padding: .9rem 1rem; display: grid; gap: .7rem; }
+.bubble p { margin: 0; font-size: 1.1rem; line-height: 1.8; }
+.bubble .who { font-family: var(--font-display); font-size: .85rem; color: var(--stage); }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.2rem; padding: .5rem 1.1rem; border-radius: .8rem;
+  border: 2px solid var(--stage); background: var(--card); color: var(--stage); font-family: var(--font-display); font-size: 1.05rem; text-decoration: none; cursor: pointer; text-align: center; }
+.btn.primary { background: var(--stage); color: #fff; }
+.btn.glow { background: var(--glow); border-color: var(--glow); color: var(--ink); }
+.btn svg { width: 1.4rem; height: 1.4rem; flex: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+
+dl.facts { margin: 0; display: grid; gap: .7rem; }
+dl.facts div { border-left: 4px solid var(--gold); padding-left: .7rem; }
+dl.facts dt { font-family: var(--font-display); font-size: .9rem; color: var(--muted); }
+dl.facts dd { margin: 0; font-size: 1.05rem; }
+
+.chip { display: inline-block; font-size: .75rem; padding: .05rem .55rem; border-radius: 999px; border: 1.5px dashed var(--muted); color: var(--muted); font-family: var(--font-body); vertical-align: middle; }
+.stamped { display: flex; gap: .7rem; align-items: center; font-size: 1.05rem; }
+.stamped svg { width: 3.2rem; height: 3.2rem; flex: none; }
+
+/* lists */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.steps li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .7rem; align-items: start; font-size: 1.05rem; }
+.steps b { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--glow); color: var(--ink); display: grid; place-items: center; font-family: var(--font-display); font-weight: 500; }
+.list { display: grid; gap: .6rem; }
+.item { display: grid; grid-template-columns: 3.4rem 1fr auto; gap: .8rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: .7rem .9rem; text-decoration: none; min-height: 4.4rem; }
+.item .ic { width: 3.4rem; height: 3.4rem; border-radius: .8rem; background: var(--paper); display: grid; place-items: center; }
+.item .ic svg { width: 2.6rem; height: 2.6rem; }
+.item .t { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.35; }
+.item .k { font-size: .8rem; color: var(--muted); }
+.item .ok { width: 2rem; height: 2rem; }
+.progress { display: flex; align-items: center; gap: 1rem; }
+.progress .n { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: var(--stage); }
+.bar { height: .8rem; background: var(--paper); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; background: var(--glow); }
+
+/* stamps */
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.stamp { display: grid; justify-items: center; gap: .2rem; text-align: center; font-size: .8rem; line-height: 1.35; }
+.stamp svg { width: 100%; max-width: 6rem; height: auto; }
+.prize { background: var(--glow); color: var(--ink); border-radius: 1rem; padding: 1.1rem; display: grid; gap: .5rem; text-align: center; }
+.prize h2 { font-size: 1.5rem; }
+.clock { font-family: var(--font-display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+
+/* team page */
+.qrcard { display: grid; grid-template-columns: 7.5rem 1fr; gap: .9rem; align-items: center; }
+.qrcard .qr { background: #fff; padding: .3rem; border-radius: .4rem; border: 1px solid var(--line); }
+.qrcard .qr svg { width: 100%; height: auto; display: block; }
+.url { font-size: .7rem; word-break: break-all; color: var(--muted); }
+
+/* bottom nav */
+nav.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--card); border-top: 1px solid var(--line); }
+nav.bottom .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom)); }
+nav.bottom a { min-height: 3.4rem; border-radius: .8rem; display: flex; align-items: center; justify-content: center; gap: .4rem; text-decoration: none; font-family: var(--font-display); font-size: 1rem; border: 2px solid var(--line); }
+nav.bottom a.cur { border-color: var(--stage); background: var(--stage); color: #fff; }
+nav.bottom svg { width: 1.6rem; height: 1.6rem; }
+
+.toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 30; background: var(--ink); color: #fff; padding: .7rem 1.1rem; border-radius: .9rem;
+  display: flex; gap: .6rem; align-items: center; font-family: var(--font-display); width: max-content; max-width: calc(100% - 2rem); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.toast svg { width: 2.4rem; height: 2.4rem; flex: none; }
+.toast[hidden] { display: none; }
+footer.wrap { padding: 1.6rem 1rem 1rem; font-size: .8rem; color: var(--muted); display: grid; gap: .4rem; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" id="brand"></a>
+    <div class="fs" role="group" aria-label="ขนาดตัวอักษร">
+      <button type="button" class="s1" data-fs="20" aria-label="ตัวอักษรใหญ่">ก</button>
+      <button type="button" class="s2" data-fs="23" aria-label="ตัวอักษรใหญ่ขึ้น">ก</button>
+      <button type="button" class="s3" data-fs="26" aria-label="ตัวอักษรใหญ่ที่สุด">ก</button>
+    </div>
+  </div>
+</header>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<nav class="bottom" aria-label="เมนูหลัก"><div class="wrap" id="nav"></div></nav>
+
+<script>
+/* เนื้อหาเว็บ "ผีละครพาชิม" — ใช้เฉพาะข้อมูลที่บันทึกแล้วจากการลงพื้นที่ 19 พ.ย. 2569
+   ช่อง sample:true = ข้อมูลตัวอย่าง รอข้อมูลจริงจากร้าน */
+const SHOPS = ['mayongchid', 'jackfruit', 'matum', 'krayasart', 'ecoprint', 'keychain'];
+const NEED = 5;
+const PAGES = {
+  name: {
+    kind: 'story', icon: 'music', kicker: 'เรื่องเล่า', title: 'ทำไมชื่อ "ดงละคร"',
+    story: [
+      'เมื่อก่อนที่นี่เป็นป่าดงดิบ คนเฒ่าคนแก่เล่าว่า ในวันพระและวันโกน จะได้ยินเสียงมโหรีปี่พาทย์และเสียงร่ายรำดังมาจากในป่า เหมือนมีใครกำลังแสดงละคร',
+      'คนจึงเรียกที่นี่ว่า "ดงละคร" และคนโบราณห้ามเข้าไปร้องรำทำเพลงในดง เพราะกลัวอาถรรพ์',
+      'ส่วนเสียงนั้นเป็นของใคร... ฉันขอเก็บเป็นความลับนะ',
+    ],
+    facts: [
+      ['อีกสำนวนหนึ่ง', 'ชื่อนี้เพี้ยนมาจาก "ดงนคร" แปลว่า เมืองกลางป่า'],
+      ['เมืองโบราณ', 'ดงละครเป็นเมืองโบราณสมัยทวารวดี มีคูน้ำและคันดินล้อมรอบ'],
+    ],
+  },
+  mayongchid: {
+    kind: 'shop', icon: 'mayong', kicker: 'ร้านที่ 1 · ผลไม้', title: 'มะยงชิดดงละคร',
+    story: [
+      'มะยงชิดของดงละครผลใหญ่ เนื้อกรอบ หวานอมเปรี้ยว และมีสีส้มสด ไม่เหมือนที่อื่น',
+      'ชาวบ้านบอกว่าเป็นเพราะดินของดงละครมีเอกลักษณ์ บางคนเชื่อว่ามะยงชิดกลายพันธุ์มาจากมะปราง แล้วนำมาขยายพันธุ์ต่อกันมา',
+    ],
+    facts: [
+      ['ฤดูกาล', 'เดือนกุมภาพันธ์ ถึง มีนาคม'],
+      ['ซื้อจากใคร', 'เกษตรกรขายเองโดยตรง ไม่ผ่านคนกลาง'],
+      ['นอกฤดู', 'มะยงชิดกวน แช่อิ่ม น้ำผลไม้ ลอยแก้ว และครีมชีสมะยงชิด'],
+    ],
+  },
+  jackfruit: {
+    kind: 'shop', icon: 'jack', kicker: 'ร้านที่ 2 · ผลไม้และอาหาร', title: 'ขนุนและแกงส้มขนุน',
+    story: [
+      'ขนุนดงละครออกลูกได้ตลอดปี เนื้อกรอบและหวาน',
+      'ลูกสุกกินสด ลูกอ่อนนำมาทำ "แกงส้มขนุน" อาหารพื้นถิ่นของที่นี่ แม้แต่เมล็ดขนุนก็ไม่ทิ้ง นำมาขายให้คนรักสุขภาพ',
+    ],
+    facts: [
+      ['ฤดูกาล', 'มีผลผลิตตลอดทั้งปี'],
+      ['ลองชิม', 'แกงส้มขนุนอ่อน'],
+      ['ของฝาก', 'เมล็ดขนุน'],
+    ],
+  },
+  matum: {
+    kind: 'shop', icon: 'matum', kicker: 'ร้านที่ 3 · ขนม', title: 'มะตูมเชื่อมหวานน้อย',
+    story: [
+      'ชาวดงละครคัดมะตูมจากในท้องถิ่นมาเชื่อมอย่างพิถีพิถัน',
+      'สูตรของที่นี่หวานน้อย รสกลมกล่อม ไม่หวานจัด กินได้ทุกวัย',
+    ],
+    facts: [
+      ['จุดเด่น', 'สูตรหวานน้อย'],
+      ['วัตถุดิบ', 'มะตูมในท้องถิ่น'],
+    ],
+  },
+  krayasart: {
+    kind: 'shop', icon: 'kraya', kicker: 'ร้านที่ 4 · ขนมงานบุญ', title: 'กระยาสารทสมุนไพร',
+    story: [
+      'ดงละครมีคนหลายกลุ่มอยู่ด้วยกัน ทั้งไทย ไทยพวน ลาว และจีน',
+      'ในวันสารทกวน ทุกบ้านจะกวนกระยาสารท แล้วนำมาแลกกันตามความเชื่อ วันนี้ชาวบ้านต่อยอดสูตรเดิมเป็น "กระยาสารทสมุนไพร"',
+    ],
+    facts: [
+      ['ประเพณี', 'สารทไทย สารทจีน สารทลาว และสารทไทยพวน'],
+      ['ขนมงานบุญอื่น', 'ข้าวทิพย์ กาละแม ข้าวเหนียวแดง'],
+    ],
+  },
+  ecoprint: {
+    kind: 'shop', icon: 'leaf', kicker: 'ร้านที่ 5 · หัตถกรรม', title: 'ผ้าพิมพ์ดงละคร',
+    story: [
+      'ผ้าพิมพ์ดงละครใช้ใบไม้และวัตถุดิบในท้องถิ่นพิมพ์ลงบนผ้า เรียกว่า Eco-print',
+      'ลายบนผ้ามาจากใบไม้จริง ผ้าแต่ละผืนจึงมีลายไม่ซ้ำกัน',
+    ],
+    facts: [
+      ['ลองทำเอง', 'มีเวิร์กชอปผ้าพิมพ์สำหรับนักท่องเที่ยว'],
+      ['วัตถุดิบ', 'ใบไม้ในดงละคร'],
+    ],
+  },
+  keychain: {
+    kind: 'shop', icon: 'crab', kicker: 'ร้านที่ 6 · ของที่ระลึก', title: 'พวงกุญแจลายปูและดอกบุนนาค',
+    story: [
+      'ลายปูและดอกบุนนาคเป็นลายประจำดงละคร',
+      'ชาวบ้านนำลายนี้มาประทับครั่งสีบนแผ่นไม้กลม ด้านหลังเขียนว่า Dong Lakhon สะสมตราครบ 5 ร้าน รับพวงกุญแจนี้ได้ 1 ชิ้น',
+    ],
+    facts: [
+      ['ลายประจำถิ่น', 'ลายปู และดอกบุนนาค'],
+      ['ลองทำเอง', 'มีเวิร์กชอปพวงกุญแจ'],
+    ],
+  },
+  laplae: {
+    kind: 'story', icon: 'gate', kicker: 'ตำนาน', title: 'เมืองลับแล',
+    story: [
+      'ในป่าดงมีเมืองที่คนทั่วไปมองไม่เห็น ชื่อ "เมืองลับแล" เมืองนี้มีกฎข้อเดียว คือ ห้ามโกหก',
+      'ชาวบ้านเล่าเรื่องนี้หลายแบบ แบบหนึ่งเล่าว่า ชายคนหนึ่งหลงป่าไปพบภรรยาในเมืองลับแล วันหนึ่งเขาเผลอโกหกลูก จึงถูกไล่ออกจากเมือง พร้อมถุงสองใบ ระหว่างทางถุงหนึ่งกลายเป็นทราย อีกถุงหนึ่งนำไปเป็นทุนสร้างวัด',
+      'อีกแบบหนึ่งเล่าว่า ชาวลับแลออกมาแลกขมิ้นกับชาวบ้าน แล้วขมิ้นนั้นกลายเป็นทองคำ ชาวบ้านจึงนำไปถวายวัด',
+    ],
+    facts: [
+      ['คุณเคยได้ยินแบบไหน', 'ถ้าคุณรู้เรื่องเล่าแบบอื่น เล่าให้ทีมงานฟังได้ เราจะบันทึกไว้ในคลังข้อมูลชุมชน'],
+    ],
+  },
+  maneewong: {
+    kind: 'story', icon: 'naga', kicker: 'สถานที่', title: 'วัดมณีวงศ์',
+    story: [
+      'วัดมณีวงศ์เป็นวัดเก่าแก่ อายุกว่า 100 ปี',
+      'จุดเด่นของวัดคือถ้ำพญานาค ชื่อ "วังรัตนมณีมหานครบาดาลนาคราช"',
+    ],
+    facts: [
+      ['มารยาท', 'แต่งกายสุภาพ และพูดเบา ๆ ในบริเวณวัด'],
+    ],
+  },
+  khaothip: {
+    kind: 'story', icon: 'wok', kicker: 'ประเพณี', title: 'กวนข้าวทิพย์',
+    story: [
+      'การกวนข้าวทิพย์เป็นประเพณีเก่าแก่ของวัด ริเริ่มจากเหล่าแม่ชี',
+      'จุดเด่นคือต้องช่วยกันกวนต่อเนื่องนานครึ่งวันแบบห้ามหยุด จนได้ข้าวทิพย์หอมหวานที่เป็นสิริมงคล ใครแวะมาต้องลองชิมสักครั้ง',
+    ],
+    facts: [
+      ['วัตถุดิบ', 'ธัญพืชคั่วต้ม กะทิ แบะแซ และข้าวสุกตากแห้งบด'],
+      ['จุดเด่น', 'ช่วยกันกวนต่อเนื่องนานครึ่งวัน ห้ามหยุด'],
+      ['ความเชื่อ', 'ข้าวทิพย์เป็นของสิริมงคล'],
+    ],
+  },
+  more: {
+    kind: 'story', icon: 'bike', kicker: 'ชวนกลับมาอีก', title: 'มาดงละครอีกครั้ง',
+    story: [
+      'ตลาดวันนี้เป็นแค่จุดเริ่มต้น ดงละครยังมีอีกหลายอย่างให้ลอง',
+    ],
+    facts: [
+      ['ปั่นจักรยาน', 'ชมรมนักรบดงละครพาปั่นจากบ้านท่าแห ผ่านสันคูเมืองโบราณ รอบอ่างเก็บน้ำหนองหินหาย และพื้นที่โคกหนองนา'],
+      ['ฤดูมะยงชิด', 'กลับมาชิมมะยงชิดสดจากสวนในเดือนกุมภาพันธ์ ถึง มีนาคม'],
+      ['ค้างคืน', 'พักโฮมสเตย์ ตื่นเช้าปั่นจักรยาน แวะคาเฟ่ในสวน และชมพระอาทิตย์ตก'],
+      ['ลงมือทำ', 'เวิร์กชอปผ้าพิมพ์และพวงกุญแจ'],
+    ],
+  },
+};
+
+const BASE_URL = "https://vipakorn.github.io/donglakhon/";
+const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 148\" class=\"segno\"><path transform=\"scale(4)\" class=\"qrline\" stroke=\"#12231a\" d=\"M2 2.5h7m2 0h1m1 0h6m5 0h1m3 0h7m-33 1h1m5 0h1m4 0h1m4 0h3m2 0h2m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m6 0h2m3 0h5m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m4 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h6m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h2m2 0h2m1 0h1m2 0h2m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h3m1 0h4m2 0h1m3 0h3m-24 1h2m3 0h1m2 0h1m2 0h1m2 0h1m3 0h2m3 0h1m1 0h2m1 0h1m-30 1h1m1 0h1m1 0h1m4 0h1m2 0h4m3 0h6m1 0h1m2 0h1m2 0h1m-33 1h4m1 0h7m1 0h1m2 0h5m2 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m3 0h1m5 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m2 0h5m1 0h1m-29 1h2m1 0h3m1 0h2m1 0h1m2 0h5m1 0h3m1 0h2m3 0h1m-32 1h1m2 0h1m1 0h1m2 0h2m3 0h1m1 0h2m1 0h1m4 0h2m1 0h2m1 0h4m-32 1h2m1 0h5m5 0h1m4 0h1m2 0h3m2 0h1m4 0h1m-31 1h1m1 0h1m3 0h2m3 0h6m1 0h1m4 0h4m-29 1h2m2 0h1m1 0h5m1 0h2m1 0h1m2 0h2m4 0h1m1 0h2m1 0h1m1 0h1m-32 1h2m1 0h1m1 0h1m1 0h2m3 0h5m1 0h3m2 0h4m2 0h1m2 0h1m-30 1h2m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m2 0h3m2 0h1m1 0h2m1 0h1m-31 1h3m2 0h4m1 0h2m2 0h3m3 0h1m5 0h2m2 0h1m-33 1h1m2 0h4m7 0h5m1 0h1m2 0h2m1 0h2m-27 1h1m1 0h1m4 0h1m1 0h1m1 0h1m1 0h2m3 0h3m1 0h2m1 0h2m1 0h2m1 0h1m-33 1h2m2 0h1m1 0h6m1 0h1m1 0h3m1 0h1m3 0h1m2 0h1m5 0h1m-31 1h3m2 0h1m1 0h1m2 0h4m4 0h1m2 0h1m2 0h4m1 0h2m-33 1h2m1 0h1m2 0h1m5 0h1m1 0h2m4 0h1m1 0h1m1 0h6m1 0h1m-24 1h1m3 0h5m1 0h4m1 0h2m3 0h1m3 0h1m-33 1h7m2 0h1m4 0h2m2 0h2m1 0h2m1 0h1m1 0h1m1 0h5m-33 1h1m5 0h1m2 0h1m4 0h4m1 0h2m2 0h2m3 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m3 0h3m1 0h3m2 0h6m2 0h2m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h4m1 0h2m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m3 0h1m3 0h1m1 0h1m1 0h6m-33 1h1m5 0h1m1 0h3m2 0h1m1 0h1m2 0h3m3 0h1m2 0h3m-30 1h7m2 0h1m2 0h2m1 0h1m4 0h1m3 0h1m1 0h4m2 0h1\"/></svg>", "mayongchid": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 148\" class=\"segno\"><path transform=\"scale(4)\" class=\"qrline\" stroke=\"#12231a\" d=\"M2 2.5h7m2 0h5m2 0h2m1 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m4 0h7m4 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h3m2 0h4m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m4 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h1m1 0h4m5 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m2 0h2m2 0h1m5 0h2m1 0h1m-25 1h1m1 0h5m3 0h2m1 0h3m1 0h1m4 0h3m1 0h5m-31 1h1m1 0h2m3 0h1m2 0h1m5 0h1m1 0h3m1 0h2m2 0h2m1 0h2m1 0h1m-33 1h1m2 0h1m2 0h1m1 0h1m2 0h1m3 0h1m2 0h1m3 0h1m5 0h1m1 0h2m-31 1h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m3 0h2m2 0h3m1 0h4m-26 1h3m2 0h2m2 0h1m2 0h1m3 0h1m2 0h1m1 0h3m-29 1h2m1 0h2m1 0h5m2 0h3m4 0h1m1 0h1m1 0h3m3 0h2m-33 1h3m1 0h1m1 0h2m2 0h2m1 0h2m2 0h2m6 0h2m1 0h2m1 0h1m-31 1h2m1 0h2m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m1 0h2m2 0h3m1 0h3m-30 1h2m2 0h5m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-30 1h2m5 0h2m1 0h1m2 0h6m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h3m1 0h1m1 0h3m4 0h1m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m1 0h2m-30 1h3m3 0h3m2 0h1m2 0h3m2 0h2m1 0h7m-30 1h1m2 0h4m1 0h3m2 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h3m1 0h2m-33 1h6m3 0h2m2 0h3m1 0h4m2 0h1m2 0h2m4 0h1m-33 1h1m2 0h1m2 0h1m1 0h1m1 0h8m2 0h1m1 0h1m2 0h1m1 0h2m1 0h2m-32 1h1m2 0h3m3 0h1m2 0h1m2 0h1m2 0h1m2 0h1m4 0h1m1 0h5m-33 1h1m1 0h2m2 0h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h1m3 0h6m-21 1h2m1 0h1m1 0h2m3 0h4m1 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m2 0h5m1 0h2m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m2 0h2m2 0h1m2 0h6m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m5 0h1m3 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h3m1 0h2m2 0h3m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h1m3 0h1m3 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m3 0h1m2 0h1m4 0h1m3 0h2m1 0h3m-31 1h7m1 0h4m5 0h1m1 0h1m2 0h4m1 0h1m3 0h1\"/></svg>", "jackfruit": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 148\" class=\"segno\"><path transform=\"scale(4)\" class=\"qrline\" stroke=\"#12231a\" d=\"M2 2.5h7m1 0h7m2 0h1m4 0h1m3 0h7m-33 1h1m5 0h1m1 0h7m1 0h1m1 0h4m4 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m4 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m2 0h3m1 0h4m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m8 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m4 0h7m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m3 0h4m5 0h3m-25 1h1m2 0h8m3 0h1m1 0h2m6 0h2m2 0h1m1 0h3m-31 1h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h3m3 0h1m4 0h3m-31 1h1m2 0h1m2 0h3m2 0h1m1 0h1m1 0h1m4 0h1m1 0h2m2 0h1m1 0h5m-33 1h2m1 0h2m2 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h6m2 0h2m-32 1h1m1 0h6m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m2 0h2m1 0h2m3 0h2m-32 1h1m1 0h1m3 0h5m2 0h1m3 0h3m1 0h2m-22 1h1m1 0h1m1 0h3m1 0h4m1 0h1m1 0h3m2 0h1m3 0h1m2 0h1m-30 1h1m2 0h2m2 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-33 1h1m2 0h5m4 0h1m1 0h2m2 0h1m3 0h8m-30 1h1m2 0h1m3 0h1m3 0h1m1 0h3m1 0h4m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m-31 1h2m2 0h4m2 0h4m1 0h3m2 0h6m1 0h2m1 0h1m-33 1h4m1 0h1m2 0h1m1 0h2m1 0h4m2 0h2m3 0h1m3 0h5m-31 1h1m1 0h3m2 0h5m2 0h1m1 0h1m5 0h2m1 0h1m1 0h1m2 0h1m-33 1h1m1 0h1m1 0h2m6 0h2m3 0h1m2 0h2m1 0h1m4 0h1m-29 1h1m2 0h1m2 0h1m1 0h1m2 0h3m6 0h1m1 0h11m-33 1h1m2 0h2m2 0h1m2 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m-33 1h2m3 0h6m2 0h1m2 0h1m2 0h2m1 0h1m1 0h6m1 0h2m-25 1h1m1 0h3m1 0h2m1 0h2m4 0h2m3 0h1m1 0h2m-32 1h7m1 0h3m3 0h2m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h2m2 0h1m1 0h2m1 0h3m3 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m3 0h1m3 0h2m4 0h7m2 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m1 0h2m1 0h1m3 0h2m-33 1h1m1 0h3m1 0h1m3 0h6m1 0h3m3 0h1m1 0h1m1 0h2m2 0h2m-33 1h1m5 0h1m2 0h2m1 0h1m6 0h2m6 0h6m-33 1h7m1 0h2m4 0h4m5 0h2m2 0h2\"/></svg>", "matum": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 148\" class=\"segno\"><path transform=\"scale(4)\" class=\"qrline\" stroke=\"#12231a\" d=\"M2 2.5h7m2 0h1m4 0h1m4 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h1m2 0h2m1 0h5m1 0h5m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m1 0h3m2 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h3m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h3m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m1 0h4m1 0h3m3 0h1m1 0h1m-24 1h3m1 0h2m2 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h1m6 0h2m-32 1h1m1 0h1m1 0h1m2 0h4m3 0h7m1 0h2m2 0h2m1 0h2m1 0h1m-33 1h4m2 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h10m1 0h2m-32 1h1m2 0h2m2 0h3m2 0h1m1 0h1m2 0h3m5 0h2m1 0h1m-30 1h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h2m1 0h3m2 0h1m-32 1h2m4 0h1m1 0h2m1 0h2m2 0h2m1 0h1m4 0h1m2 0h1m2 0h2m-32 1h1m5 0h2m1 0h1m3 0h1m3 0h1m1 0h4m3 0h1m2 0h2m-30 1h5m1 0h1m2 0h1m1 0h1m4 0h1m3 0h1m2 0h3m1 0h1m1 0h1m-30 1h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h2m4 0h2m2 0h2m1 0h3m-30 1h1m1 0h2m3 0h1m2 0h1m3 0h3m2 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-30 1h1m1 0h5m1 0h1m1 0h1m1 0h1m4 0h1m3 0h5m1 0h2m-32 1h2m3 0h1m2 0h1m3 0h5m3 0h1m1 0h2m2 0h1m1 0h1m-25 1h1m1 0h1m1 0h6m1 0h1m2 0h1m2 0h1m7 0h2m1 0h1m-33 1h5m3 0h1m2 0h2m5 0h3m1 0h2m2 0h1m2 0h1m2 0h1m-30 1h2m1 0h1m2 0h3m1 0h2m6 0h8m1 0h3m-32 1h4m2 0h1m1 0h1m5 0h1m3 0h2m1 0h2m1 0h3m1 0h1m1 0h2m-33 1h1m3 0h1m1 0h1m1 0h2m4 0h1m1 0h1m1 0h2m3 0h6m2 0h2m-25 1h1m1 0h3m6 0h1m4 0h1m3 0h2m-30 1h7m4 0h1m1 0h2m1 0h2m1 0h6m1 0h1m1 0h1m2 0h1m-32 1h1m5 0h1m1 0h2m4 0h4m1 0h6m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h4m2 0h1m1 0h2m1 0h6m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h4m3 0h1m1 0h1m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m4 0h3m1 0h1m1 0h1m3 0h2m2 0h1m-31 1h1m5 0h1m1 0h1m4 0h1m1 0h3m5 0h2m1 0h3m3 0h1m-33 1h7m2 0h2m2 0h1m4 0h1m2 0h1m1 0h1m4 0h1m1 0h1\"/></svg>", "krayasart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 148\" class=\"segno\"><path transform=\"scale(4)\" class=\"qrline\" stroke=\"#12231a\" d=\"M2 2.5h7m5 0h1m3 0h1m2 0h2m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m1 0h2m2 0h2m1 0h1m2 0h1m4 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m4 0h1m1 0h1m4 0h4m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m5 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h4m3 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h3m1 0h3m4 0h1m2 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m2 0h2m3 0h1m2 0h4m1 0h1m-25 1h1m1 0h5m2 0h1m3 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5m-31 1h1m2 0h1m1 0h1m1 0h5m1 0h1m2 0h8m2 0h2m1 0h2m1 0h1m-33 1h1m1 0h2m1 0h3m2 0h1m2 0h3m1 0h1m3 0h1m6 0h1m1 0h2m-32 1h2m2 0h2m1 0h3m3 0h1m1 0h4m1 0h3m1 0h3m1 0h4m-32 1h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h3m5 0h1m1 0h2m1 0h3m-29 1h2m4 0h2m3 0h2m1 0h1m2 0h1m2 0h3m1 0h3m3 0h2m-32 1h3m2 0h2m3 0h1m3 0h4m5 0h3m1 0h2m1 0h1m-32 1h1m1 0h2m6 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h4m1 0h3m-31 1h1m2 0h2m1 0h3m3 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h1m4 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h1m2 0h1m1 0h2m2 0h4m2 0h2m1 0h1m1 0h1m3 0h1m2 0h2m1 0h2m-28 1h1m2 0h1m3 0h1m4 0h1m4 0h2m1 0h7m-29 1h3m1 0h2m1 0h4m5 0h2m2 0h1m4 0h3m1 0h2m-33 1h1m4 0h1m1 0h1m1 0h1m2 0h2m1 0h3m5 0h1m2 0h2m4 0h1m-33 1h1m2 0h1m1 0h3m3 0h4m2 0h1m4 0h1m2 0h1m1 0h2m1 0h2m-32 1h1m1 0h1m2 0h1m1 0h3m1 0h3m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m2 0h1m5 0h6m-21 1h1m1 0h4m3 0h5m1 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m4 0h3m2 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h9m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m1 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h4m1 0h4m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h2m1 0h1m3 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m3 0h1m1 0h4m3 0h1m1 0h1m3 0h2m1 0h3m-31 1h7m1 0h3m2 0h3m1 0h1m4 0h4m1 0h1m3 0h1\"/></svg>", "ecoprint": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 148\" class=\"segno\"><path transform=\"scale(4)\" class=\"qrline\" stroke=\"#12231a\" d=\"M2 2.5h7m2 0h1m3 0h3m1 0h1m1 0h1m2 0h2m2 0h7m-33 1h1m5 0h1m3 0h1m2 0h3m2 0h1m2 0h4m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m3 0h6m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m3 0h2m1 0h2m2 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-22 1h2m2 0h4m2 0h1m2 0h1m-25 1h1m2 0h1m1 0h2m1 0h2m3 0h2m1 0h1m4 0h1m2 0h2m1 0h1m-28 1h3m4 0h3m1 0h1m1 0h1m2 0h2m2 0h3m1 0h4m3 0h2m-33 1h4m2 0h2m3 0h4m3 0h4m3 0h4m1 0h1m1 0h1m-31 1h3m2 0h3m3 0h1m1 0h2m1 0h2m1 0h1m6 0h2m2 0h1m-28 1h2m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h3m2 0h1m2 0h1m-33 1h3m4 0h2m1 0h1m2 0h3m1 0h2m1 0h3m1 0h9m-30 1h2m1 0h1m2 0h1m3 0h1m1 0h2m1 0h2m1 0h3m1 0h3m3 0h1m-31 1h1m1 0h2m3 0h2m1 0h1m2 0h1m1 0h2m2 0h2m4 0h1m1 0h1m2 0h1m-31 1h2m1 0h3m4 0h2m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m-31 1h1m3 0h1m1 0h1m1 0h1m1 0h1m4 0h2m5 0h2m2 0h1m1 0h1m1 0h1m-31 1h1m1 0h1m2 0h4m2 0h3m2 0h1m4 0h1m1 0h1m1 0h1m3 0h3m-32 1h1m5 0h1m2 0h1m2 0h1m7 0h1m1 0h1m1 0h3m-28 1h3m1 0h3m2 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m6 0h2m-32 1h1m3 0h1m2 0h1m1 0h2m3 0h1m3 0h1m4 0h4m1 0h4m-33 1h4m2 0h1m2 0h4m3 0h2m1 0h4m3 0h1m1 0h1m1 0h1m1 0h1m-32 1h3m1 0h1m2 0h2m2 0h2m1 0h1m3 0h3m2 0h2m2 0h2m2 0h1m-33 1h1m1 0h2m2 0h3m4 0h1m2 0h2m2 0h3m1 0h5m3 0h1m-25 1h1m1 0h2m2 0h1m1 0h2m1 0h2m1 0h1m1 0h1m3 0h2m2 0h1m-33 1h7m2 0h2m1 0h2m3 0h2m1 0h2m2 0h1m1 0h1m1 0h4m-32 1h1m5 0h1m1 0h2m3 0h2m1 0h3m1 0h2m2 0h1m3 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h1m2 0h5m1 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h7m1 0h2m2 0h1m1 0h3m-31 1h1m1 0h3m1 0h1m2 0h5m1 0h2m1 0h1m1 0h2m6 0h2m2 0h1m-33 1h1m5 0h1m3 0h5m2 0h2m1 0h7m-27 1h7m1 0h5m2 0h2m4 0h1m2 0h2m2 0h2m1 0h1\"/></svg>", "keychain": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 148\" class=\"segno\"><path transform=\"scale(4)\" class=\"qrline\" stroke=\"#12231a\" d=\"M2 2.5h7m2 0h1m3 0h3m1 0h1m1 0h1m2 0h2m2 0h7m-33 1h1m5 0h1m2 0h2m2 0h3m2 0h1m3 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m5 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h3m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m3 0h4m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m3 0h2m1 0h2m2 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-18 1h4m2 0h1m1 0h1m-24 1h1m2 0h1m1 0h2m1 0h2m3 0h2m1 0h1m4 0h1m2 0h2m1 0h1m-28 1h3m4 0h2m2 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h4m3 0h2m-33 1h5m1 0h2m1 0h6m3 0h3m4 0h4m1 0h1m1 0h1m-33 1h1m1 0h3m2 0h4m2 0h1m1 0h2m1 0h2m1 0h1m6 0h2m2 0h1m-29 1h1m1 0h1m2 0h2m3 0h1m1 0h1m1 0h1m1 0h2m3 0h2m2 0h1m2 0h1m-33 1h3m4 0h2m1 0h2m1 0h3m1 0h2m1 0h3m1 0h9m-30 1h2m1 0h2m1 0h1m1 0h3m1 0h2m1 0h2m1 0h3m1 0h3m3 0h1m-31 1h4m3 0h2m4 0h1m1 0h2m2 0h2m1 0h2m1 0h1m1 0h1m2 0h1m-31 1h2m1 0h4m4 0h1m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m-31 1h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-32 1h2m1 0h1m1 0h5m2 0h1m1 0h1m2 0h1m4 0h1m1 0h1m1 0h1m3 0h3m-32 1h1m2 0h2m1 0h1m1 0h1m3 0h1m7 0h1m1 0h1m1 0h3m-27 1h4m1 0h1m6 0h3m1 0h1m1 0h1m1 0h1m1 0h2m6 0h2m-32 1h3m1 0h1m2 0h1m2 0h2m1 0h2m3 0h1m4 0h4m1 0h4m-33 1h2m1 0h1m2 0h1m1 0h5m3 0h2m1 0h4m3 0h1m1 0h1m1 0h1m1 0h1m-32 1h3m1 0h1m3 0h1m3 0h1m1 0h1m3 0h3m1 0h1m1 0h1m2 0h2m2 0h1m-33 1h1m1 0h2m2 0h3m2 0h1m1 0h1m2 0h2m2 0h9m3 0h1m-25 1h1m1 0h2m2 0h1m1 0h2m1 0h2m1 0h1m1 0h1m3 0h2m2 0h1m-33 1h7m2 0h1m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m-32 1h1m5 0h1m1 0h1m1 0h1m2 0h2m1 0h3m1 0h3m1 0h1m3 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m6 0h3m2 0h5m1 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h6m2 0h1m2 0h1m1 0h3m-31 1h1m1 0h3m1 0h1m2 0h5m1 0h2m1 0h1m1 0h2m6 0h2m2 0h1m-33 1h1m5 0h1m3 0h2m1 0h2m2 0h10m-27 1h7m1 0h3m1 0h1m2 0h2m2 0h1m1 0h1m2 0h2m2 0h2m1 0h1\"/></svg>"};
+</script>
+<script>
+(function () {
+  const ICON = {
+    ghost: `<svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 3 L67 22 L53 22 Z" fill="#e2b23a"/><path d="M49 22 H71 L73 30 H47 Z" fill="#e2b23a"/><path d="M43 30 H77 L79 38 H41 Z" fill="#e2b23a" stroke="#12231a" stroke-width="2"/><path d="M24 72 C24 46 40 38 60 38 C80 38 96 46 96 72 L96 118 Q90 128 84 118 Q78 108 72 118 Q66 128 60 118 Q54 108 48 118 Q42 128 36 118 Q30 108 24 118 Z" fill="#f6f1ff" stroke="#12231a" stroke-width="3"/><ellipse cx="48" cy="72" rx="4.5" ry="6.5" fill="#12231a"/><ellipse cx="72" cy="72" rx="4.5" ry="6.5" fill="#12231a"/><circle cx="40" cy="85" r="5" fill="#f29bb8" opacity=".7"/><circle cx="80" cy="85" r="5" fill="#f29bb8" opacity=".7"/><path d="M52 87 Q60 95 68 87" fill="none" stroke="#12231a" stroke-width="3" stroke-linecap="round"/><path d="M25 90 Q10 84 12 68 Q13 62 18 64" fill="none" stroke="#12231a" stroke-width="3" stroke-linecap="round"/><path d="M95 90 Q110 96 112 80 Q112 74 107 76" fill="none" stroke="#12231a" stroke-width="3" stroke-linecap="round"/></svg>`,
+    mayong: `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="38" rx="15" ry="19" transform="rotate(-12 32 38)" fill="#ef8a1f" stroke="#12231a" stroke-width="2"/><path d="M33 19 Q34 12 38 9" fill="none" stroke="#12231a" stroke-width="2.5" stroke-linecap="round"/><path d="M37 11 Q50 6 54 16 Q44 20 37 11 Z" fill="#3a9a5c" stroke="#12231a" stroke-width="2"/><ellipse cx="26" cy="32" rx="3" ry="6" fill="#fff" opacity=".45"/></svg>`,
+    jack: `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="18" ry="24" fill="#9bbf45" stroke="#12231a" stroke-width="2"/><g fill="#5f7f22">${[[24,20],[34,18],[40,26],[28,28],[22,36],[34,36],[42,40],[28,44],[36,48],[24,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g><path d="M32 10 V4" stroke="#12231a" stroke-width="3" stroke-linecap="round"/></svg>`,
+    matum: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#c98b3a" stroke="#12231a" stroke-width="2"/><circle cx="32" cy="32" r="18" fill="#f0b55a"/><g stroke="#a46420" stroke-width="2">${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return `<line x1="32" y1="32" x2="${(32+Math.cos(a)*17).toFixed(1)}" y2="${(32+Math.sin(a)*17).toFixed(1)}"/>`}).join('')}</g><circle cx="32" cy="32" r="5" fill="#a46420"/></svg>`,
+    kraya: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="18" width="48" height="30" rx="6" fill="#8a5a2b" stroke="#12231a" stroke-width="2"/><g fill="#f3d9a4">${[[16,26],[26,30],[36,24],[46,30],[20,38],[32,40],[44,40],[52,24]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.6"/>`).join('')}</g><path d="M14 16 Q20 8 28 14" fill="none" stroke="#3a9a5c" stroke-width="3" stroke-linecap="round"/></svg>`,
+    leaf: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 54 Q8 18 52 10 Q56 50 10 54 Z" fill="#3a9a5c" stroke="#12231a" stroke-width="2"/><path d="M12 52 Q28 34 50 13" fill="none" stroke="#e8f5ec" stroke-width="2"/><path d="M22 41 L20 28 M30 33 L36 22 M30 33 L42 34 M22 41 L34 44" stroke="#e8f5ec" stroke-width="1.6" fill="none"/></svg>`,
+    crab: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#12231a" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M20 40 L8 44 M20 44 L10 52 M24 46 L18 56 M44 40 L56 44 M44 44 L54 52 M40 46 L46 56"/><path d="M22 32 Q16 26 15 20 M42 32 Q48 26 49 20"/></g><path d="M9 18 Q15 8 21 16 L15 20 Z" fill="#e05a3a" stroke="#12231a" stroke-width="2"/><path d="M55 18 Q49 8 43 16 L49 20 Z" fill="#e05a3a" stroke="#12231a" stroke-width="2"/><ellipse cx="32" cy="38" rx="15" ry="11" fill="#e05a3a" stroke="#12231a" stroke-width="2"/><circle cx="27" cy="33" r="2" fill="#12231a"/><circle cx="37" cy="33" r="2" fill="#12231a"/></svg>`,
+    bunnak: `<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff" stroke="#12231a" stroke-width="2">${[0,90,180,270].map(r=>`<ellipse cx="32" cy="15" rx="9" ry="12" transform="rotate(${r} 32 32)"/>`).join('')}</g><g stroke="#e2b23a" stroke-width="1.6">${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return `<line x1="32" y1="32" x2="${(32+Math.cos(a)*11).toFixed(1)}" y2="${(32+Math.sin(a)*11).toFixed(1)}"/>`}).join('')}</g><circle cx="32" cy="32" r="4" fill="#e2b23a" stroke="#12231a" stroke-width="1.5"/></svg>`,
+    music: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 46 V14 L50 8 V40" fill="none" stroke="#e2b23a" stroke-width="4" stroke-linejoin="round"/><ellipse cx="18" cy="47" rx="7" ry="5.5" fill="#e2b23a"/><ellipse cx="44" cy="41" rx="7" ry="5.5" fill="#e2b23a"/><path d="M24 22 L50 16" stroke="#e2b23a" stroke-width="4"/></svg>`,
+    gate: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 8 H58 V12 H6 Z" fill="#e2b23a"/><path d="M8 12 Q14 34 10 58 H28 Q22 34 30 12 Z" fill="#b8436a" stroke="#12231a" stroke-width="1.5"/><path d="M56 12 Q50 34 54 58 H36 Q42 34 34 12 Z" fill="#b8436a" stroke="#12231a" stroke-width="1.5"/><circle cx="32" cy="40" r="5" fill="#e2b23a" opacity=".9"/></svg>`,
+    naga: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 50 Q18 30 28 44 Q38 58 46 36 Q50 24 44 16" fill="none" stroke="#3a9a5c" stroke-width="7" stroke-linecap="round"/><path d="M8 50 Q18 30 28 44 Q38 58 46 36 Q50 24 44 16" fill="none" stroke="#e2b23a" stroke-width="2" stroke-dasharray="3 5"/><path d="M38 14 Q44 4 54 10 Q52 18 44 18 Z" fill="#3a9a5c" stroke="#12231a" stroke-width="2"/><circle cx="48" cy="11" r="1.6" fill="#12231a"/><path d="M42 8 L40 2 M46 6 L46 0 M50 6 L53 1" stroke="#e2b23a" stroke-width="2" stroke-linecap="round"/></svg>`,
+    wok: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 14 Q20 9 24 4 M32 14 Q28 9 32 4" fill="none" stroke="#dfeae3" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M46 4 L36 32" stroke="#c98b3a" stroke-width="4" stroke-linecap="round"/><path d="M6 30 H58 Q56 54 32 54 Q8 54 6 30 Z" fill="#b8862f" stroke="#12231a" stroke-width="2"/><ellipse cx="32" cy="30" rx="26" ry="6" fill="#8a5a2b" stroke="#12231a" stroke-width="2"/><path d="M2 31 H7 M57 31 H62" stroke="#e2b23a" stroke-width="4" stroke-linecap="round"/></svg>`,
+    bike: `<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#e2b23a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="42" r="11"/><circle cx="48" cy="42" r="11"/><path d="M16 42 L26 24 H42 L48 42 M26 24 L34 42 L42 24 M22 18 H30 M40 18 L42 24"/></g></svg>`,
+    home: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 4 L21 11 V20 H14 V14 H10 V20 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    seal: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>`,
+    play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16 8 Q19 12 16 16 M18.5 5.5 Q23 12 18.5 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    check: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ef8a1f"/><path d="M9 16.5 L14 21 L23 11" fill="none" stroke="#12231a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  };
+  const WAX = ['#e0862a', '#2f8f8a', '#c25480', '#3e64b0', '#c9a12a', '#7b55b0'];
+  function seal(i, on) {
+    const motif = i % 2 === 0 ? ICON.crab : ICON.bunnak;
+    const inner = motif.replace('<svg viewBox="0 0 64 64" aria-hidden="true">', '').replace('</svg>', '');
+    if (!on) return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#9aa8a0" stroke-width="3" stroke-dasharray="6 6"/><g opacity=".22" transform="translate(22 22) scale(.875)">${inner}</g></svg>`;
+    const pts = Array.from({ length: 28 }, (_, k) => { const a = k / 28 * Math.PI * 2, r = 46 + (k % 2 ? -3 : 2) + Math.sin(k * 1.7) * 1.5; return `${(50 + Math.cos(a) * r).toFixed(1)},${(50 + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" fill="${WAX[i]}"/><circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5"/><g transform="translate(22 22) scale(.875)">${inner}</g></svg>`;
+  }
+
+  // ---------- storage (per phone)
+  const mem = {};
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mem[k] = v; } },
+  };
+  let stamps = store.get('plk-stamps', []);
+  const has = id => stamps.includes(id);
+
+  // ---------- font size
+  function setFs(px) {
+    document.documentElement.style.fontSize = px + 'px';
+    document.querySelectorAll('.fs button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.fs === px)));
+    store.set('plk-fs', px);
+  }
+  document.querySelector('.fs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFs(+b.dataset.fs); });
+  setFs(store.get('plk-fs', 20));
+  document.getElementById('brand').innerHTML = ICON.ghost + '<span>ผีละครพาชิม</span>';
+
+  // ---------- speech
+  let speaking = false;
+  const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  function speak(text, btn) {
+    try {
+      if (speaking) { speechSynthesis.cancel(); speaking = false; btn.lastChild.textContent = 'ฟังผีละครอ่าน'; return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'th-TH'; u.rate = 0.9;
+      const th = speechSynthesis.getVoices().find(v => /^th/i.test(v.lang));
+      if (th) u.voice = th;
+      u.onend = u.onerror = () => { speaking = false; btn.lastChild.textContent = 'ฟังผีละครอ่าน'; };
+      speechSynthesis.speak(u); speaking = true; btn.lastChild.textContent = 'หยุดอ่าน';
+    } catch (e) { btn.lastChild.textContent = 'อุปกรณ์นี้อ่านออกเสียงไม่ได้'; }
+  }
+  function stopSpeech() { if (canSpeak && speaking) { try { speechSynthesis.cancel(); } catch (e) {} speaking = false; } }
+
+  // ---------- toast
+  let tt;
+  function toast(html) { const t = document.getElementById('toast'); t.innerHTML = html; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3600); }
+
+  // ---------- views
+  const app = document.getElementById('app');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const count = () => stamps.filter(s => SHOPS.includes(s)).length;
+  function progressCard() {
+    const n = count(), pct = Math.min(100, n / NEED * 100);
+    return `<a class="card" href="#stamps" style="text-decoration:none">
+      <div class="progress"><span class="n">${n}/${NEED}</span><div style="flex:1;display:grid;gap:.4rem"><span>${n >= NEED ? 'ครบแล้ว! แตะเพื่อดูวิธีรับพวงกุญแจ' : `ตราของคุณ · อีก ${NEED - n} ร้าน รับพวงกุญแจ`}</span><div class="bar"><i style="width:${pct}%"></i></div></div></div></a>`;
+  }
+  function itemRow(id) {
+    const p = PAGES[id];
+    return `<a class="item" href="#${id}"><span class="ic">${ICON[p.icon]}</span><span><span class="t">${esc(p.title)}</span><br><span class="k">${esc(p.kicker)}</span></span>${p.kind === 'shop' && has(id) ? `<span class="ok" aria-label="ได้ตราแล้ว">${ICON.check}</span>` : '<span></span>'}</a>`;
+  }
+  function home() {
+    return `
+    <section class="stage hero-home"><div class="wrap">
+      <span class="kicker">ตลาดวัฒนธรรมชุมชน ตำบลดงละคร</span>
+      <div class="ghost">${ICON.ghost}</div>
+      <h1>ผีละครพาชิม</h1>
+      <p class="lead" style="margin:0">เดินตลาด ฟังเรื่องเล่าดงละคร สะสมตราครบ ${NEED} ร้าน รับพวงกุญแจ 1 ชิ้น</p>
+    </div></section>
+    <main class="wrap">
+      <div class="say"><span class="avatar">${ICON.ghost}</span><div class="bubble"><span class="who">ผีละคร</span>
+        <p>สวัสดี! ฉันคือผีละคร เมื่อก่อนชาวบ้านได้ยินเสียงมโหรีของฉันดังมาจากในป่า วันนี้ฉันจะพาเดินตลาด และเล่าเรื่องของดีดงละครให้ฟัง</p>
+        <a class="btn" href="#name">ทำไมชื่อ "ดงละคร"</a></div></div>
+      ${progressCard()}
+      <div class="card"><h2>เล่นอย่างไร</h2>
+        <ol class="steps"><li><b>1</b><span>หาป้าย QR ที่ร้านในตลาด แล้วสแกนด้วยกล้องมือถือ</span></li>
+        <li><b>2</b><span>อ่านหรือฟังเรื่องเล่าของร้านนั้น คุณจะได้ตรา 1 ดวง</span></li>
+        <li><b>3</b><span>สะสมตราครบ ${NEED} ร้าน แล้วแสดงหน้าจอที่จุดแลกรางวัล</span></li></ol></div>
+      <section class="list" aria-labelledby="h-shops"><h2 id="h-shops">ร้านในตลาด</h2>${SHOPS.map(itemRow).join('')}</section>
+      <section class="list" aria-labelledby="h-stories"><h2 id="h-stories">เรื่องเล่าดงละคร</h2>${['name', 'laplae', 'maneewong', 'khaothip', 'more'].map(itemRow).join('')}</section>
+    </main>`;
+  }
+  function page(id) {
+    const p = PAGES[id], isShop = p.kind === 'shop';
+    const order = SHOPS.concat(['laplae', 'maneewong', 'khaothip', 'name', 'more']);
+    const next = order[(order.indexOf(id) + 1) % order.length];
+    const text = [p.title].concat(p.story).join(' ');
+    return `
+    <section class="stage"><div class="wrap">
+      <span class="big-icon">${ICON[p.icon]}</span>
+      <span class="kicker">${esc(p.kicker)}</span>
+      <h1>${esc(p.title)}</h1>
+    </div></section>
+    <main class="wrap">
+      <div class="say"><span class="avatar">${ICON.ghost}</span><div class="bubble"><span class="who">ผีละครเล่าว่า</span>
+        ${p.story.map(s => `<p>${esc(s)}</p>`).join('')}
+        ${canSpeak ? `<button type="button" class="btn" id="speak" data-text="${esc(text)}">${ICON.play}<span>ฟังผีละครอ่าน</span></button>` : ''}
+      </div></div>
+      <div class="card"><h2>รู้ไว้</h2><dl class="facts">${p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+      ${isShop ? `<div class="card"><h2>ร้านนี้</h2>
+        <div>ชื่อร้าน: <span class="muted">รอข้อมูลจากร้าน</span> <span class="chip">ข้อมูลตัวอย่าง</span></div>
+        <div>เสียงเล่าจากคนในชุมชน: <span class="muted">รอบันทึก</span> <span class="chip">ข้อมูลตัวอย่าง</span></div>
+        <div class="stamped">${seal(SHOPS.indexOf(id), has(id))}<span>${has(id) ? 'คุณได้ตราร้านนี้แล้ว' : 'สแกน QR ที่ร้านนี้เพื่อรับตรา'}</span></div></div>` : ''}
+      <div class="row2"><a class="btn" href="#home">หน้าแรก</a><a class="btn primary" href="#${next}">ถัดไป: ${esc(PAGES[next].title.length > 14 ? PAGES[next].kicker.split('·')[0].trim() : PAGES[next].title)}</a></div>
+    </main>`;
+  }
+  let clockTimer;
+  function stampsView() {
+    const n = count();
+    return `
+    <section class="stage"><div class="wrap"><span class="kicker">สะสมตรา</span><h1>ตราของฉัน ${n}/${NEED}</h1>
+      <p class="lead" style="margin:0">ตรามีลายปูและดอกบุนนาค ลายประจำดงละคร</p></div></section>
+    <main class="wrap">
+      ${n >= NEED ? `<div class="prize"><h2>ครบแล้ว!</h2><p style="margin:0">แสดงหน้านี้ที่จุดแลกรางวัล เพื่อรับพวงกุญแจลายปูหรือดอกบุนนาค 1 ชิ้น</p><span class="clock" id="clock"></span><span class="small">เวลาบนจอช่วยให้ทีมงานรู้ว่าเป็นหน้าจอจริง</span></div>` : ''}
+      <div class="card"><div class="stamps">${SHOPS.map((id, i) => `<a class="stamp" href="#${id}" style="text-decoration:none">${seal(i, has(id))}<span>${esc(PAGES[id].title)}</span></a>`).join('')}</div></div>
+      ${n < NEED ? `<p class="muted" style="margin:0">ยังขาดอีก ${NEED - n} ร้าน มองหาป้าย QR ที่ร้านในตลาด</p>` : ''}
+      <button type="button" class="btn" id="reset">ล้างตราทั้งหมด (สำหรับทดสอบ)</button>
+    </main>`;
+  }
+  function teamView() {
+    const card = (id, title, sub) => `<div class="card qrcard"><div class="qr">${QR[id] || ''}</div><div style="display:grid;gap:.3rem">
+      <h2 style="font-size:1.1rem">${esc(title)}</h2><span class="small muted">${esc(sub)}</span><span class="url">${esc(BASE_URL)}#${id === 'home' ? 'home' : 's-' + id}</span>
+      ${id !== 'home' ? `<a class="btn" href="#s-${id}" style="min-height:2.6rem;font-size:.9rem">ทดลองรับตรา</a>` : ''}</div></div>`;
+    return `
+    <section class="stage"><div class="wrap"><span class="kicker">สำหรับทีมงานและร้านค้า</span><h1>ป้าย QR ประจำร้าน</h1></div></section>
+    <main class="wrap">
+      <div class="card"><h2>วิธีใช้</h2><ol class="steps">
+        <li><b>1</b><span>เปิดใช้ GitHub Pages ของเว็บนี้ก่อน ผู้มาเยือนจึงเปิดได้</span></li>
+        <li><b>2</b><span>พิมพ์ QR ของแต่ละร้าน ขนาดอย่างน้อย 8 x 8 ซม. ตั้งไว้หน้าร้าน</span></li>
+        <li><b>3</b><span>QR ของร้านให้ตราอัตโนมัติ การเปิดจากหน้าแรกจะไม่ได้ตรา</span></li></ol></div>
+      ${card('home', 'ป้ายทางเข้าตลาด', 'เปิดหน้าแรก ไม่ให้ตรา')}
+      ${SHOPS.map(id => card(id, PAGES[id].title, PAGES[id].kicker)).join('')}
+      <div class="card"><h2>จุดแลกรางวัล</h2><p style="margin:0">ตรวจว่าหน้าจอแสดงคำว่า "ครบแล้ว!" และเวลาบนจอตรงกับเวลาจริง จากนั้นมอบพวงกุญแจ 1 ชิ้น</p></div>
+    </main>`;
+  }
+
+  // ---------- router
+  function render() {
+    stopSpeech(); clearInterval(clockTimer);
+    let id = (location.hash || '#home').slice(1);
+    if (id.startsWith('s-') && SHOPS.includes(id.slice(2))) {
+      const shop = id.slice(2);
+      if (!has(shop)) {
+        stamps = stamps.concat(shop); store.set('plk-stamps', stamps);
+        const n = count();
+        setTimeout(() => toast(`${seal(SHOPS.indexOf(shop), true)}<span>ได้ตราแล้ว! ${n}/${NEED}${n >= NEED ? ' · ครบแล้ว รับพวงกุญแจได้' : ''}</span>`), 150);
+      }
+      location.replace('#' + shop); return;
+    }
+    if (id === 'stamps') app.innerHTML = stampsView();
+    else if (id === 'team') app.innerHTML = teamView();
+    else if (PAGES[id]) app.innerHTML = page(id);
+    else { id = 'home'; app.innerHTML = home(); }
+    document.getElementById('nav').innerHTML =
+      `<a href="#home" class="${id === 'home' ? 'cur' : ''}">${ICON.home}หน้าแรก</a><a href="#stamps" class="${id === 'stamps' ? 'cur' : ''}">${ICON.seal}ตรา ${count()}/${NEED}</a>`;
+    const sp = document.getElementById('speak');
+    if (sp) sp.onclick = () => speak(sp.dataset.text, sp);
+    const rs = document.getElementById('reset');
+    if (rs) rs.onclick = () => { if (rs.dataset.armed) { stamps = []; store.set('plk-stamps', stamps); render(); } else { rs.dataset.armed = '1'; rs.textContent = 'แตะอีกครั้งเพื่อยืนยันการล้างตรา'; } };
+    const ck = document.getElementById('clock');
+    if (ck) { const tick = () => ck.textContent = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); tick(); clockTimer = setInterval(tick, 1000); }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', render);
+  render();
+})();
+</script>
+<footer class="wrap">
+  <span>ต้นแบบเพื่อทดลองใช้ ชื่อร้านและเสียงเล่ายังเป็นข้อมูลตัวอย่าง</span>
+  <span>เนื้อหาจากการลงพื้นที่ตำบลดงละคร 19 พ.ย. 2569 · โครงการบริการวิชาการ ดงละคร สัญจรมะยงชิด ผูกมิตรสาริกา</span>
+  <a href="#team">สำหรับทีมงานและร้านค้า: ป้าย QR</a>
+</footer>
+</body>
+</html>
