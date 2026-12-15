@@ -114,6 +114,8 @@ dl.facts dd { margin: 0; font-size: 1.05rem; }
 .qrcard { display: grid; grid-template-columns: 7.5rem 1fr; gap: .9rem; align-items: center; }
 .qrcard .qr { background: #fff; padding: .3rem; border-radius: .4rem; border: 1px solid var(--line); }
 .qrcard .qr svg { width: 100%; height: auto; display: block; }
+.qrcard figure.qr { margin: 0; }
+.qrcard .qr figcaption { text-align: center; font-family: var(--font-display); font-size: .8rem; line-height: 1.3; color: var(--ink); padding-top: .15rem; }
 .url { font-size: .7rem; word-break: break-all; color: var(--muted); }
 
 /* bottom nav */
@@ -391,6 +393,8 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
   const app = document.getElementById('app');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const count = () => stamps.filter(s => SHOPS.includes(s)).length;
+  const spotNo = id => PAGES[id].kicker.split('·')[0].trim(); // "จุดที่ 1"
+  const spotLabel = id => `${spotNo(id)} ป้าย "${PAGES[id].sign}"`;
   function progressCard() {
     const n = count(), pct = Math.min(100, n / NEED * 100);
     return `<a class="card" href="#stamps" style="text-decoration:none">
@@ -453,7 +457,7 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
       ${isShop ? `<div class="card"><h2>จุดสะสมตรา</h2>
         <div>มองหาป้าย QR ชื่อ <b>"${esc(p.sign)}"</b> ในตลาด แล้วกดปุ่มด้านล่างเพื่อเปิดกล้องสแกน</div>
         <div class="stamped">${seal(SHOPS.indexOf(id), has(id))}<span>${has(id) ? 'คุณได้ตราจุดนี้แล้ว' : 'ยังไม่ได้ตรา สแกนป้ายนี้เพื่อรับตรา'}</span></div>
-        ${has(id) ? '' : `<button type="button" class="btn glow" id="scan-open">${ICON.camera}<span>เปิดกล้องสแกน QR</span></button>`}</div>` : ''}
+        ${has(id) ? '' : `<button type="button" class="btn glow" id="scan-open" data-want="${id}">${ICON.camera}<span>เปิดกล้องสแกนป้าย "${esc(p.sign)}"</span></button>`}</div>` : ''}
       <div class="row2"><a class="btn" href="#home">หน้าแรก</a><a class="btn primary" href="#${next}">ถัดไป: ${esc(PAGES[next].title.length > 14 ? PAGES[next].kicker.split('·')[0].trim() : PAGES[next].title)}</a></div>
     </main>`;
   }
@@ -471,7 +475,8 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
     </main>`;
   }
   function teamView() {
-    const card = (id, title, sub) => `<div class="card qrcard"><div class="qr">${QR[id] || ''}</div><div style="display:grid;gap:.3rem">
+    // The label under each QR travels with it when the sign is printed and cut out.
+    const card = (id, title, sub) => `<div class="card qrcard"><figure class="qr"><div>${QR[id] || ''}</div><figcaption>${esc(id === 'home' ? 'ทางเข้าตลาด' : spotNo(id) + ' · ' + PAGES[id].sign)}</figcaption></figure><div style="display:grid;gap:.3rem">
       <h2 style="font-size:1.1rem">${esc(title)}</h2><span class="small muted">${esc(sub)}</span><span class="url">${esc(BASE_URL)}#${id === 'home' ? 'home' : 's-' + id}</span>
       ${id !== 'home' ? `<a class="btn" href="#s-${id}" style="min-height:2.6rem;font-size:.9rem">ทดลองรับตรา</a>` : ''}</div></div>`;
     return `
@@ -482,7 +487,7 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
         <li><b>2</b><span>พิมพ์ QR ทั้ง 6 จุด ขนาดอย่างน้อย 8 x 8 ซม. แล้วติดกระจายตามจุดต่าง ๆ ในตลาด เช่น ทางเดิน เสา หรือที่นั่งพัก ไม่ต้องอยู่กับร้านใด เลือกที่มีแสงพอและไม่โดนฝน</span></li>
         <li><b>3</b><span>QR ของแต่ละจุดให้ตราอัตโนมัติ การเปิดจากหน้าแรกจะไม่ได้ตรา</span></li></ol></div>
       ${card('home', 'ป้ายทางเข้าตลาด', 'เปิดหน้าแรก ไม่ให้ตรา')}
-      ${SHOPS.map(id => card(id, 'ป้าย "' + PAGES[id].sign + '"', PAGES[id].kicker + ' · ' + PAGES[id].title)).join('')}
+      ${SHOPS.map(id => card(id, spotNo(id) + ' · ป้าย "' + PAGES[id].sign + '"', 'ให้ตรา: ' + PAGES[id].title)).join('')}
       <div class="card"><h2>จุดแลกรางวัล</h2><p style="margin:0">ตรวจว่าหน้าจอแสดงคำว่า "ครบแล้ว!" และเวลาบนจอตรงกับเวลาจริง จากนั้นมอบของที่ระลึก 1 ชิ้น</p></div>
     </main>`;
   }
@@ -518,8 +523,10 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
       return r ? r.data : null;
     };
   }
-  // The printed QR codes point to BASE_URL#s-<shop>; accept only those.
-  function shopFromQR(text) { const m = /#s-([a-z0-9_-]+)/i.exec(text || ''); return m && SHOPS.includes(m[1]) ? m[1] : null; }
+  // The printed QR codes point to BASE_URL#s-<shop> (stamp signs) or BASE_URL#home (entrance sign).
+  function shopFromQR(text) { const m = /#s-([a-z0-9_-]+)$/i.exec(text || ''); return m && SHOPS.includes(m[1]) ? m[1] : null; }
+  const isEntranceQR = text => (text || '').replace(/\/?#home$/, '/') === BASE_URL;
+  let scanWant = null; // the spot whose page opened the scanner
   function stopScan() {
     scanSession++;
     clearTimeout(scanTimer); scanTimer = null;
@@ -527,8 +534,9 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
     scanVideo.srcObject = null;
     if (!scanEl.hidden) { scanEl.hidden = true; document.body.style.overflow = ''; if (scanOpener && document.contains(scanOpener)) scanOpener.focus(); }
   }
-  async function openScan(opener) {
-    scanOpener = opener;
+  async function openScan(opener, want) {
+    scanOpener = opener; scanWant = want || null;
+    const aim = () => scanWant ? `หันกล้องไปที่${spotLabel(scanWant)} ให้อยู่ในกรอบ` : 'หันกล้องไปที่ป้าย QR ให้อยู่ในกรอบ';
     scanEl.hidden = false; document.body.style.overflow = 'hidden';
     document.getElementById('scan-close').focus();
     setScanMsg('กำลังเปิดกล้อง...');
@@ -557,7 +565,7 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
     scanStream = stream;
     scanVideo.srcObject = scanStream;
     try { await scanVideo.play(); } catch (e) {}
-    setScanMsg('หันกล้องไปที่ป้าย QR ให้อยู่ในกรอบ');
+    setScanMsg(aim());
     let warned = 0;
     const loop = async () => {
       if (!scanStream) return;
@@ -567,7 +575,11 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
       if (text) {
         const shop = shopFromQR(text);
         if (shop) { stopScan(); location.hash = 's-' + shop; return; }
-        if (Date.now() - warned > 2500) { warned = Date.now(); setScanMsg('QR นี้ไม่ใช่ป้ายผีละคร ลองสแกนป้ายในตลาดดงละคร', true); }
+        if (Date.now() - warned > 2500) {
+          warned = Date.now();
+          const where = scanWant ? `มองหา${spotLabel(scanWant)}` : 'มองหาป้ายจุดสะสมตราในตลาด';
+          setScanMsg(isEntranceQR(text) ? `นี่คือป้ายทางเข้าตลาด ป้ายนี้ไม่มีตรา ${where}` : `QR นี้ไม่ใช่ป้ายผีละคร ${where}`, true);
+        }
       }
       scanTimer = setTimeout(loop, 180);
     };
@@ -583,10 +595,13 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
     let id = (location.hash || '#home').slice(1);
     if (id.startsWith('s-') && SHOPS.includes(id.slice(2))) {
       const shop = id.slice(2);
+      const name = esc(spotLabel(shop));
       if (!has(shop)) {
         stamps = stamps.concat(shop); store.set('plk-stamps', stamps);
         const n = count();
-        setTimeout(() => toast(`${seal(SHOPS.indexOf(shop), true)}<span>ได้ตราแล้ว! ${n}/${NEED}${n >= NEED ? ' · ครบแล้ว รับของที่ระลึกได้' : ''}</span>`), 150);
+        setTimeout(() => toast(`${seal(SHOPS.indexOf(shop), true)}<span>ได้ตรา${name} แล้ว! รวม ${n}/${NEED}${n >= NEED ? ' · ครบแล้ว รับของที่ระลึกได้' : ''}</span>`), 150);
+      } else {
+        setTimeout(() => toast(`${seal(SHOPS.indexOf(shop), true)}<span>${name} คุณได้ตรานี้ไปแล้ว ตอนนี้มี ${count()}/${NEED}</span>`), 150);
       }
       location.replace('#' + shop); return;
     }
@@ -599,7 +614,7 @@ const QR = {"home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148
     const sp = document.getElementById('speak');
     if (sp) sp.onclick = () => speak(sp.dataset.text, sp);
     const so = document.getElementById('scan-open');
-    if (so) so.onclick = () => openScan(so);
+    if (so) so.onclick = () => openScan(so, so.dataset.want);
     const sh = document.getElementById('share');
     if (sh) sh.onclick = async () => {
       const alt = document.getElementById('share-alt');
